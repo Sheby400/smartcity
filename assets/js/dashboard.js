@@ -1,9 +1,30 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const userName = localStorage.getItem('userName')|| 'Usuario' 
-    document.getElementById('userName').textContent = userName
+import { observeAuth, logoutUser, getCurrentUserProfile } from "./auth.js"
 
-    document.getElementById('logoutBtn').addEventListener('click',() =>{
-        localStorage.removeItem('userName')
-        window.location.href= 'login.html'
-    })
+const userName = document.getElementById('userName')
+const navUserName = document.getElementById('navUserName')
+const userEmail = document.getElementById('userEmail')
+const favoriteCity = document.getElementById('favoriteCity')
+const logoutBtn = document.getElementById('logoutBtn')
+
+observeAuth( async(user) => {
+    if(!user){
+        window.location.href='./../../login.html'
+        return
+    }
+    const profile = await getCurrentUserProfile(user.uid)
+
+    const resolvedName = profile?.name || 'Usario'
+    const resolvedEmail = profile?.email || '--'
+    const resolvedCity = profile?.favoriteCity || 'No Added'
+
+    userName.textContent = resolvedName
+    // navUserName.textContent = resolvedName
+    // userEmail.textContent = resolvedEmail
+    // favoriteCity.textContent = resolvedCity
+})
+
+logoutBtn?.addEventListener('click', async() => {
+    await logoutUser()
+    window.location.href='./../../login.html'
+
 })

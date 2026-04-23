@@ -1,23 +1,52 @@
-document.getElementById('registerForm')?.addEventListener('submit',(e)=>{
+import { hideAlert, showAlert, setButtonLoading, registerUser, getFirebaseErrorMessage } from "./auth.js"
+
+const form = document.getElementById('registerForm')
+const nameInput = document.getElementById('name')
+const emailInput = document.getElementById('email')
+const cityInput = document.getElementById('city')
+const passwordInput = document.getElementById('password')
+const confirmPasswordInput = document.getElementById('confirmPassword')
+const registerBtn = document.getElementById('registerBtn')
+const succesBox = document.getElementById('regisetrSuccess')
+
+form?.addEventListener('submit',async (e)=>{
     e.preventDefault()
     
-    const name = document.getElementById('name').value
-    const email = document.getElementById('email').value
-    const password = document.getElementById('password').value
-    const confirmPassword = document.getElementById('confirmPassword').value
+    hideAlert('registerAlert')
+    // succesBox.classList.add('d-none')
+    // succesBox.textContent = ''
+
+    const name = nameInput.value.trim()
+    const email = emailInput.value.trim()
+    const favoriteCity = cityInput.value.trim()
+    const password = passwordInput.value.trim()
+    const confirmPassword = confirmPasswordInput.value.trim()
 
     if (!name || !email || !password || !confirmPassword){
         showAlert('registerAlert', 'Todos los datos son obligatorios')
         return
     }
+
+    // Aregar if para contraseña menor a 6 caracteres
+
     if (password !== confirmPassword){
         showAlert('registerAlert', 'Las contraseñas no son iguales')
         return
     }
 
-    // Simulación de registro
-    localStorage.setItem('userName', name)
-    
-    showAlert('registerAlert', 'Registro Satisfactorio')
-    window.location.href = 'login.html'
+    try {
+        setButtonLoading(registerBtn, true, '<i class="bi bi-person-check me-2"></i>Crear Cuenta','Creando Cuenta...')
+        await registerUser({name, email, password, favoriteCity})
+
+        // succesBox.textContent = 'Cuenta creada correctamente'
+        // succesBox.classList.remove('d-none')
+
+        setTimeout(() => {
+            window.location.href='./../../login.html'
+        }, 1200)
+        } catch (error) {
+            showAlert('registerAlert', getFirebaseErrorMessage(error))
+        } finally {
+            setButtonLoading(registerBtn, false, '<i class="bi bi-person-check me-2"></i>Crear Cuenta')
+        }
 })
