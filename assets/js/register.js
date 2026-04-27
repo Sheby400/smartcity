@@ -2,19 +2,21 @@ import { hideAlert, showAlert, setButtonLoading, registerUser, getFirebaseErrorM
 
 const form = document.getElementById('registerForm')
 const nameInput = document.getElementById('name')
-const emailInput = document.getElementById('email')
+const emailInput =  document.getElementById('email')
 const cityInput = document.getElementById('city')
 const passwordInput = document.getElementById('password')
 const confirmPasswordInput = document.getElementById('confirmPassword')
 const registerBtn = document.getElementById('registerBtn')
-const succesBox = document.getElementById('regisetrSuccess')
+const successBox = document.getElementById('registersuccess')
 
-form?.addEventListener('submit',async (e)=>{
+
+
+form?.addEventListener('submit', async(e) =>{
     e.preventDefault()
     
     hideAlert('registerAlert')
-    // succesBox.classList.add('d-none')
-    // succesBox.textContent = ''
+    //successBox?.classList.add('d-none')
+    //successBox?.textContent = ''
 
     const name = nameInput.value.trim()
     const email = emailInput.value.trim()
@@ -22,31 +24,37 @@ form?.addEventListener('submit',async (e)=>{
     const password = passwordInput.value.trim()
     const confirmPassword = confirmPasswordInput.value.trim()
 
-    if (!name || !email || !password || !confirmPassword){
+    if(!name || !email || !password || !confirmPassword){
         showAlert('registerAlert', 'Todos los datos son obligatorios')
         return
     }
 
-    // Aregar if para contraseña menor a 6 caracteres
+    //Contraseña menor de 6 caracteres
+    //if(password.lenght)
 
-    if (password !== confirmPassword){
+    if(password != confirmPassword){
         showAlert('registerAlert', 'Las contraseñas no son iguales')
         return
     }
 
     try {
-        setButtonLoading(registerBtn, true, '<i class="bi bi-person-check me-2"></i>Crear Cuenta','Creando Cuenta...')
-        await registerUser({name, email, password, favoriteCity})
+            setButtonLoading(registerBtn, true, '<i class = ""bi bi-person-check me-2></i>Crear cuenta', 'Creando cuenta')
+    
+            await registerUser({name, email, password, favoriteCity})
 
-        // succesBox.textContent = 'Cuenta creada correctamente'
-        // succesBox.classList.remove('d-none')
+            //successBox?.textContent = 'Cuenta creada correctamente'
+            //successBox?.classList.remove('d-none')
 
-        setTimeout(() => {
-            window.location.href='./../../login.html'
-        }, 1200)
+            setTimeout(() => {
+                window.location.href = './../../login.html'
+            }, 1200)
+
+            
+    
         } catch (error) {
             showAlert('registerAlert', getFirebaseErrorMessage(error))
         } finally {
-            setButtonLoading(registerBtn, false, '<i class="bi bi-person-check me-2"></i>Crear Cuenta')
+            setButtonLoading(registerBtn, false, '<i class = ""bi bi-person-check me-2></i>Crear cuenta', 'Creando cuenta')
         }
+
 })

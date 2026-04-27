@@ -1,8 +1,9 @@
-// Funciones Globales
+//Funciones Globales 
 
 const showAlert = (elementId, message) => {
     const alert = document.getElementById(elementId)
     alert.textContent = message
+
     alert.classList.remove('d-none')
 }
 

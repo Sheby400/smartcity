@@ -43,9 +43,10 @@
                   Bienvenido, <span id="userName">Usuario</span>
                 </h1>
                 <p class="lead text-secondary mb-0">
-                  Tu cuenta ya está autenticada con Firebase y tu perfil se carga desde Firestore.
+                  Consulta datos relevantes de tu ciudad favorita en una sola plataforma.
                 </p>
               </div>
+
               <div class="col-lg-4">
                 <div class="profile-summary">
                   <div class="d-flex align-items-center mb-3">
@@ -58,7 +59,7 @@
                     </div>
                   </div>
 
-                  <div class="d-flex align-items-center">
+                  <div class="d-flex align-items-center mb-3">
                     <div class="summary-icon me-3">
                       <i class="bi bi-envelope"></i>
                     </div>
@@ -67,51 +68,287 @@
                       <div id="userEmail" class="fw-semibold">--</div>
                     </div>
                   </div>
+
+                  <div class="d-grid">
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      data-bs-toggle="modal"
+                      data-bs-target="#editProfileModal"
+                      id="openEditProfileBtn"
+                    >
+                      <i class="bi bi-pencil-square me-2"></i>
+                      Editar perfil
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="col-md-4">
+        <!-- CLIMA -->
+        <div class="col-lg-8">
           <div class="card info-card h-100">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-cloud-sun display-5 text-primary mb-3"></i>
-              <h5 class="card-title">Clima</h5>
-              <p class="card-text text-secondary">
-                Próximo paso: conectaremos una API pública de clima.
-              </p>
+            <div class="card-body p-4">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                  <div class="section-kicker text-primary">Módulo principal</div>
+                  <h3 class="mb-1 fw-bold">
+                    <i class="bi bi-cloud-sun me-2 text-primary"></i>
+                    Clima actual
+                  </h3>
+                  <p class="text-secondary mb-0">
+                    Información meteorológica en tiempo real según tu ciudad favorita.
+                  </p>
+                </div>
+
+                <button id="refreshWeatherBtn" class="btn btn-outline-primary">
+                  <i class="bi bi-arrow-clockwise me-2"></i>
+                  Actualizar clima
+                </button>
+              </div>
+
+              <div id="weatherAlert" class="alert alert-warning d-none" role="alert"></div>
+
+              <div id="weatherLoading" class="weather-loading d-none">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+                  <div>
+                    <div class="fw-semibold">Consultando clima...</div>
+                    <div class="text-secondary small">Obteniendo ubicación y condiciones actuales.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="weatherContent" class="d-none">
+                <div class="row g-4 align-items-stretch">
+                  <div class="col-md-5">
+                    <div class="weather-main-card h-100">
+                      <div class="weather-icon-wrap mb-3">
+                        <i id="weatherIcon" class="bi bi-cloud-sun weather-main-icon"></i>
+                      </div>
+                      <div class="weather-city" id="weatherCityName">--</div>
+                      <div class="weather-desc text-secondary mb-3" id="weatherDescription">--</div>
+                      <div class="weather-temp" id="weatherTemperature">--°C</div>
+                      <div class="text-secondary mt-2">
+                        Sensación térmica: <span id="weatherApparentTemp">--°C</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-7">
+                    <div class="row g-3">
+                      <div class="col-sm-6">
+                        <div class="metric-card">
+                          <div class="metric-icon text-primary">
+                            <i class="bi bi-droplet-half"></i>
+                          </div>
+                          <div class="metric-label">Humedad</div>
+                          <div class="metric-value" id="weatherHumidity">--%</div>
+                        </div>
+                      </div>
+
+                      <div class="col-sm-6">
+                        <div class="metric-card">
+                          <div class="metric-icon text-info">
+                            <i class="bi bi-wind"></i>
+                          </div>
+                          <div class="metric-label">Viento</div>
+                          <div class="metric-value" id="weatherWind">-- km/h</div>
+                        </div>
+                      </div>
+
+                      <div class="col-sm-6">
+                        <div class="metric-card">
+                          <div class="metric-icon text-warning">
+                            <i class="bi bi-thermometer-half"></i>
+                          </div>
+                          <div class="metric-label">Coordenadas</div>
+                          <div class="metric-value small-value" id="weatherCoords">--</div>
+                        </div>
+                      </div>
+
+                      <div class="col-sm-6">
+                        <div class="metric-card">
+                          <div class="metric-icon text-success">
+                            <i class="bi bi-clock-history"></i>
+                          </div>
+                          <div class="metric-label">Actualizado</div>
+                          <div class="metric-value small-value" id="weatherUpdatedAt">--</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
 
-        <div class="col-md-4">
-          <div class="card info-card h-100">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-newspaper display-5 text-success mb-3"></i>
-              <h5 class="card-title">Noticias</h5>
-              <p class="card-text text-secondary">
-                Después integraremos noticias relevantes según la ciudad o país.
-              </p>
+        <!-- PANEL LATERAL -->
+        <div class="col-lg-4">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="card info-card h-100">
+                <div class="card-body text-center p-4">
+                  <i class="bi bi-newspaper display-5 text-success mb-3"></i>
+                  <h5 class="card-title">Noticias</h5>
+                  <p class="card-text text-secondary mb-0">
+                    Ahora el dashboard consulta noticias reales asociadas a tu ciudad favorita.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="card info-card h-100">
+                <div class="card-body text-center p-4">
+                  <i class="bi bi-wind display-5 text-warning mb-3"></i>
+                  <h5 class="card-title">Calidad del aire</h5>
+                  <p class="card-text text-secondary mb-0">
+                    Después podremos mostrar indicadores ambientales y alertas.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="card info-card h-100">
+                <div class="card-body text-center p-4">
+                  <i class="bi bi-person-lines-fill display-5 text-primary mb-3"></i>
+                  <h5 class="card-title">Perfil</h5>
+                  <p class="card-text text-secondary mb-0">
+                    Tu información se guarda en Firestore y personaliza la experiencia.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="col-md-4">
-          <div class="card info-card h-100">
-            <div class="card-body text-center p-4">
-              <i class="bi bi-wind display-5 text-warning mb-3"></i>
-              <h5 class="card-title">Calidad del aire</h5>
-              <p class="card-text text-secondary">
-                También podremos agregar indicadores ambientales en tiempo real.
-              </p>
+        <!-- NOTICIAS -->
+        <div class="col-12">
+          <div class="card info-card">
+            <div class="card-body p-4">
+              <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                  <div class="section-kicker text-success">Información pública</div>
+                  <h3 class="mb-1 fw-bold">
+                    <i class="bi bi-newspaper me-2 text-success"></i>
+                    Noticias recientes
+                  </h3>
+                  <p class="text-secondary mb-0">
+                    Titulares relacionados con tu ciudad favorita.
+                  </p>
+                </div>
+
+                <button id="refreshNewsBtn" class="btn btn-outline-success">
+                  <i class="bi bi-arrow-clockwise me-2"></i>
+                  Actualizar noticias
+                </button>
+              </div>
+
+              <div id="newsAlert" class="alert alert-warning d-none" role="alert"></div>
+
+              <div id="newsLoading" class="weather-loading d-none">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="spinner-border text-success" role="status" aria-hidden="true"></div>
+                  <div>
+                    <div class="fw-semibold">Consultando noticias...</div>
+                    <div class="text-secondary small">Buscando titulares recientes.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="newsEmpty" class="empty-state d-none">
+                <div class="empty-icon">
+                  <i class="bi bi-inbox"></i>
+                </div>
+                <h5 class="fw-bold mb-1">No encontramos noticias</h5>
+                <p class="text-secondary mb-0">
+                  Intenta actualizar o cambia tu ciudad favorita por una búsqueda más amplia.
+                </p>
+              </div>
+
+              <div id="newsGrid" class="row g-4"></div>
             </div>
           </div>
         </div>
+
       </div>
     </div>
   </main>
 
+  <!-- Modal editar perfil -->
+  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg modal-profile">
+        <div class="modal-header border-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold" id="editProfileModalLabel">
+              <i class="bi bi-person-gear me-2 text-primary"></i>
+              Editar perfil
+            </h5>
+            <p class="text-secondary small mb-0 mt-1">
+              Actualiza tu información y personaliza el panel.
+            </p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body pt-3">
+          <div id="profileAlert" class="alert alert-danger d-none" role="alert"></div>
+          <div id="profileSuccess" class="alert alert-success d-none" role="alert"></div>
+
+          <form id="editProfileForm" novalidate>
+            <div class="mb-3">
+              <label for="editName" class="form-label">Nombre completo</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                id="editName"
+                placeholder="Tu nombre completo"
+                required
+              >
+            </div>
+
+            <div class="mb-3">
+              <label for="editEmail" class="form-label">Correo electrónico</label>
+              <input
+                type="email"
+                class="form-control form-control-lg"
+                id="editEmail"
+                readonly
+              >
+              <div class="form-text">El correo se muestra como referencia y no se modifica en este paso.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="editCity" class="form-label">Ciudad favorita</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                id="editCity"
+                placeholder="Ej. Querétaro"
+                required
+              >
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" id="saveProfileBtn" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-circle me-2"></i>
+                Guardar cambios
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module" src="./assets/js/dashboard.js"></script>
 </body>
 </html>
