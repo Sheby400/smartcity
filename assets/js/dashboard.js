@@ -1,4 +1,4 @@
-import { observeAuth, logoutUser, getCurrentUserProfile } from "./auth.js"
+import { observeAuth, logoutUser, getCurrentUserProfile, hideAlert, showAlert, setButtonLoading, updateCurrentUserProfile } from "./auth.js"
 // Import fase 3
 import { getCityWeather, formatWeatherUpdateTime } from "./weather.js"
 
@@ -7,7 +7,7 @@ const navUserName = document.getElementById('navUserName')
 const userEmail = document.getElementById('userEmail')
 const favoriteCity = document.getElementById('favoriteCity')
 const logoutBtn = document.getElementById('logoutBtn')
-// Clima
+// Const para climas
 const refreshWeatherBtn = document.getElementById('refreshWeatherBtn')
 const weatherAlert = document.getElementById('weatherAlert')
 const weatherLoading = document.getElementById('weatherLoading')
@@ -22,9 +22,22 @@ const weatherCoords = document.getElementById('weatherCoords')
 const weatherUpdatedAt = document.getElementById('weatherUpdatedAt')
 const weatherIcon = document.getElementById('weatherIcon')
 
+// Constantes para el perfil
+const editProfileForm = document.getElementById('editProfileForm')
+const editName = document.getElementById('editName')
+const editEmail = document.getElementById('editEmail')
+const editCity = document.getElementById('editCity')
+const editProfileBtn = document.getElementById('editProfileBtn')
+
+const editProfileModalElement = document.getElementById('editProfileModal')
+const editProfileModal = editProfileModalElement ? bootstrap.Modal. getOrCreateInstance(editProfileModalElement) : null
 
 //Funciones del Clima
 let currentFavoriteCity = ''
+//Variables de usuario
+let currentUser = null
+let currentProfile = null
+let userLogged
 
 const showWeatherAlert = message =>{
     weatherAlert.textContent = message
@@ -80,6 +93,33 @@ const renderWeather = weatherData => {
     showWeatherContent()
 } 
 
+const renderProfile = (user, profile) =>{
+    const resolvedName = profile?.name || user.email?.split('@')[0] || Usuario
+    const resolveEmail = profile?.email || user.email || '-'
+    const resolvedCity = profile?.favoriteCity?.trim() || ''
+
+    userName.textContent = resolvedName
+    navUserName.textContent = resolvedName
+    userEmail.textContent = resolveEmail
+    favoriteCity.textContent = resolvedCity || 'No definida'
+
+    editName.value = resolvedName
+    editEmail.value = resolveEmail
+    editCity.value = resolvedCity
+
+    currentFavoriteCity = resolvedCity
+}
+
+const reloadProfileAndWeather = async ()=>{
+    if (!currentUser){
+        return
+    }
+    const profile = await getCurrentUserProfile(currentUser.iud)
+    currentProfile = profile
+    renderProfile(currentUser, profile)
+    await loadWeather(currentFavoriteCity)
+}
+
 const loadWeather = async (city) =>{
     if(!city){
         hideWeatherContent()
@@ -117,29 +157,16 @@ observeAuth(async (user) => {
     }
 
     try {
+        currentUser = user
         const profile = await getCurrentUserProfile(user.uid)
-
-        const resolvedName = profile?.name || user.email?.split('@')[0] || 'Usuario'
-        const resolvedEmail = profile?.email || user.email || ''
-        const resolvedCity = profile?.favoriteCity?.trim() || 'No Added'
-
-        userName.textContent = resolvedName
-        navUserName.textContent = resolvedName 
-        userEmail.textContent = resolvedEmail
-        favoriteCity.textContent = resolvedCity
-
-        currentFavoriteCity = resolvedCity
+        currentProfile = profile
+        renderProfile(user, profile)
 
         await loadWeather(currentFavoriteCity)
 
     } catch (error) {
         showWeatherAlert('No fue posible cargar tu perfil')
     }
-
-    
-
-    
-    
 
 })
 
@@ -150,4 +177,51 @@ logoutBtn?.addEventListener('click', async() =>{
 
 refreshWeatherBtn?.addEventListener('click', async () => {
     await loadWeather(currentFavoriteCity)
+})
+
+editProfileForm?.addEventListener('submit', async (event)=>{
+    event.preventDefault()
+
+    hideAlert('profileAlert')
+    hideAlert('profileSucces')
+
+    const name = editName.value.trim()
+    const city = editCity.value.trim()
+
+    if(!name){
+        showAlert('profileAlert', 'El nombre es obligatorio')
+    }
+
+    if(!city){
+        showAlert('profileAlert', 'La ciudad es obligatoria')
+    }
+
+    try {
+        setButtonLoading(
+            saveProfileBtn,
+            true,
+            '<i class="bi bi-check-circle m-2"></i> Guardar Cambios',
+            'Guardando...'
+        )
+
+        await updateCurrentUserProfile(currentUser.uid, {
+            name,
+            favoriteCity: city
+        })
+
+        showAlert('profileSucces', 'Perfil Actualizado')
+        await reloadProfileAndWeather()
+        setTimeout(() => {
+            editProfileModal?.hide()
+            hideAlert('profileSuccess')
+        }, 1500)
+    } catch (error) {
+        showAlert('profileAlert', error.message || 'No se puede actualizar')
+    } finally{
+        setButtonLoading(
+            saveProfileBtn,
+            false,
+            '<i class="bi bi-check-circle m-2"></i> Guardar Cambios'
+        )
+    }
 })
